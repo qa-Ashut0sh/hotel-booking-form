@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hotel Booking - Find Best Prices</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            border-radius: 20px;
+            padding: 35px 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .info-box {
+            background: #eef5ff;
+            border-left: 5px solid #4a90e2;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #e7f7ec;
+            color: #1e8e3e;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #d93025;
+        }
+
+        .loading {
+            background: #eef5ff;
+            color: #1a73e8;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏨 Hotel Booking</h1>
+
+    <p class="subtitle">
+        Find best hotel prices from all booking platforms
+    </p>
+
+    <div class="info-box">
+        💡 Compare prices from Booking.com, Agoda, Goibibo,
+        MakeMyTrip and more.
+    </div>
+
+    <form id="hotelForm">
+
+        <div class="form-group">
+            <label>🏨 Hotel Name</label>
+            <input type="text" id="hotel_name" required placeholder="Enter hotel name">
+        </div>
+
+        <div class="form-group">
+            <label>📍 City</label>
+            <input type="text" id="city" required placeholder="Enter city">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>📅 Check In</label>
+                <input type="date" id="check_in" required>
+            </div>
+
+            <div class="form-group">
+                <label>📅 Check Out</label>
+                <input type="date" id="check_out" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>👨 Adults</label>
+
+                <select id="adults">
+                    <option value="1">1</option>
+                    <option value="2" selected>2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>👶 Children</label>
+
+                <select id="children">
+                    <option value="0" selected>0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>🛏️ Rooms</label>
+
+            <select id="rooms">
+                <option value="1" selected>1 Room</option>
+                <option value="2">2 Rooms</option>
+                <option value="3">3 Rooms</option>
+            </select>
+        </div>
+
+        <button type="submit">
+            🔍 Search Hotels
+        </button>
+
+    </form>
+
+    <div class="message loading" id="loading">
+        ⏳ Searching best hotel deals...
+    </div>
+
+    <div class="message success" id="success">
+        ✅ Request submitted successfully!
+    </div>
+
+    <div class="message error" id="error">
+        ❌ Something went wrong.
+    </div>
+
+</div>
+
+<script>
+
+    const today = new Date().toISOString().split("T")[0];
+
+    document.getElementById("check_in").min = today;
+    document.getElementById("check_out").min = today;
+
+    document.getElementById("check_in").addEventListener("change", function () {
+        document.getElementById("check_out").min = this.value;
+    });
+
+    document.getElementById("hotelForm").addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const loading = document.getElementById("loading");
+        const success = document.getElementById("success");
+        const error = document.getElementById("error");
+
+        loading.style.display = "block";
+        success.style.display = "none";
+        error.style.display = "none";
+
+        const formData = {
+            hotel_name: document.getElementById("hotel_name").value,
+            city: document.getElementById("city").value,
+            check_in: document.getElementById("check_in").value,
+            check_out: document.getElementById("check_out").value,
+            adults: document.getElementById("adults").value,
+            children: document.getElementById("children").value,
+            rooms: document.getElementById("rooms").value
+        };
+
+        try {
+
+            // Replace with your n8n webhook URL
+            const webhookUrl = "https://YOUR-N8N-WEBHOOK-URL";
+
+            const response = await fetch(webhookUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            });
+
+            loading.style.display = "none";
+
+            if(response.ok) {
+                success.style.display = "block";
+                document.getElementById("hotelForm").reset();
+            } else {
+                error.style.display = "block";
+            }
+
+        } catch(err) {
+            loading.style.display = "none";
+            error.style.display = "block";
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
